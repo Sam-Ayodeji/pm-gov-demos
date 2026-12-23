@@ -42,7 +42,7 @@ person approving, changing or refusing, and an override needs a reason.
 
 ```
 docs/       the web app (served by GitHub Pages from this folder)
-codebook/   the five Python demonstrations, as printed in Appendices A to E
+codebook/   the five Python demonstrations; Appendices A to E of the book describe them
 export/     turns trained models into the JSON files the app reads
 results/    model cards and metrics from the runs above
 tests/      checks that the browser gives the same answers as Python
