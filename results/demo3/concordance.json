@@ -1,0 +1,11 @@
+{
+  "spearman_rho": 0.6625928191151098,
+  "top_k_overlap": 0.8,
+  "sign_agreement": 1.0,
+  "threshold_rho": 0.45,
+  "threshold_sign_agreement": 0.6,
+  "concordant": true,
+  "status": "EXPERIMENTAL \u2014 PROPOSED, NOT VALIDATED",
+  "control_type": "post-hoc review control, sampled or batched; NOT an alert-time gate",
+  "action": "proceed to post-hoc review per escalation matrix"
+}

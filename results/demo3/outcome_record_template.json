@@ -1,0 +1,11 @@
+{
+  "record_id": "PMGOV-DEMO3-000458",
+  "outcome_record": {
+    "populated_when": "the asset is inspected or opened up, never at alert time",
+    "observed_condition": null,
+    "observed_fault_mode": null,
+    "inspection_date": null,
+    "alert_outcome": null,
+    "note": "This is a separate record from the decision record. Chapter 7, Section 7.6's realised-performance monitor joins the two on record_id."
+  }
+}

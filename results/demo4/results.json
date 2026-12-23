@@ -1,0 +1,440 @@
+{
+  "demonstration": "PM-GOV ML Demonstration 4 \u2014 hydraulic systems",
+  "dataset": {
+    "name": "UCI Condition Monitoring of Hydraulic Systems",
+    "doi": "10.24432/C5CW21",
+    "cycles": 2205,
+    "features": 319,
+    "sensor_rates_hz": {
+      "PS1": 100,
+      "PS2": 100,
+      "PS3": 100,
+      "PS4": 100,
+      "PS5": 100,
+      "PS6": 100,
+      "EPS1": 100,
+      "FS1": 10,
+      "FS2": 10,
+      "TS1": 1,
+      "TS2": 1,
+      "TS3": 1,
+      "TS4": 1,
+      "VS1": 1,
+      "CE": 1,
+      "CP": 1,
+      "SE": 1
+    },
+    "citation": "Helwig, N., Pignanelli, E., & Schutze, A. (2015). Condition monitoring of hydraulic systems. UCI Machine Learning Repository."
+  },
+  "method": {
+    "features": "time-domain (13 per sensor, with crest/shape/impulse factors computed on the centred signal) plus frequency band energies and spectral centroid in Hz for every channel with at least 256 samples per cycle, which includes the 10 Hz flow channels (600 samples) and excludes the 1 Hz channels (60 samples)",
+    "model": "Pipeline(SimpleImputer(median) -> RandomForestClassifier(n_estimators=400, class_weight='balanced'))",
+    "imputation": "fitted inside the pipeline on the training fold only, to avoid the preprocessing leakage of Chapter 7, Section 7.1",
+    "class_weight": "inverse-frequency class rebalancing, NOT the cost-sensitive learning of Chapter 7, Section 7.4",
+    "importance": "permutation importance on the held-out split, preferred because impurity importance is computed on training data and rewards overfitting. These features are heavily collinear, which deflates the importance of informative channels; grouped permutation by channel is the right follow-up.",
+    "split": "contiguous cycle block with a 50-cycle gap by default; the random stratified split is reported beside it as the leakage premium"
+  },
+  "results": [
+    {
+      "target": "cooler",
+      "pmgov_tier": 3,
+      "classes": {
+        "3": "near total failure",
+        "20": "reduced efficiency",
+        "100": "full efficiency"
+      },
+      "split": "random stratified 75/25 \u2014 OPTIMISTIC; a blocked split on this target is not interpretable",
+      "split_is_defensible": false,
+      "random_split_reference": null,
+      "leakage_premium_accuracy": null,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "worst_class_recall": 1.0,
+      "per_class": {
+        "near total failure": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 183
+        },
+        "reduced efficiency": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 183
+        },
+        "full efficiency": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 186
+        }
+      },
+      "confusion_matrix": [
+        [
+          183,
+          0,
+          0
+        ],
+        [
+          0,
+          183,
+          0
+        ],
+        [
+          0,
+          0,
+          186
+        ]
+      ],
+      "top_features": {
+        "SE_last_quarter_mean": 0.0,
+        "SE_first_quarter_mean": 0.0,
+        "SE_slope": 0.0,
+        "SE_impulse_factor_centred": 0.0,
+        "SE_shape_factor_centred": 0.0,
+        "SE_crest_factor_centred": 0.0,
+        "SE_kurtosis": 0.0,
+        "SE_skew": 0.0,
+        "SE_ptp": 0.0,
+        "SE_max": 0.0,
+        "SE_min": 0.0,
+        "SE_rms": 0.0,
+        "SE_std": 0.0,
+        "SE_mean": 0.0,
+        "CP_last_quarter_mean": 0.0
+      }
+    },
+    {
+      "target": "valve",
+      "pmgov_tier": 2,
+      "classes": {
+        "73": "close to total failure",
+        "80": "severe lag",
+        "90": "small lag",
+        "100": "optimal"
+      },
+      "split": "contiguous cycle block, train on early cycles, test on late, 50-cycle gap",
+      "split_is_defensible": true,
+      "random_split_reference": {
+        "split": "random stratified 75/25 by cycle \u2014 LEAKY on this dataset",
+        "accuracy": 0.9927536231884058,
+        "macro_f1": 0.9908217553953015,
+        "worst_class_recall": 0.9777777777777777
+      },
+      "leakage_premium_accuracy": 0.1343144217365001,
+      "accuracy": 0.8584392014519057,
+      "macro_f1": 0.8372383252818035,
+      "worst_class_recall": 0.35,
+      "per_class": {
+        "close to total failure": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 120
+        },
+        "severe lag": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 120
+        },
+        "small lag": {
+          "precision": 1.0,
+          "recall": 0.35,
+          "f1": 0.5185185185185185,
+          "support": 120
+        },
+        "optimal": {
+          "precision": 0.7100371747211895,
+          "recall": 1.0,
+          "f1": 0.8304347826086956,
+          "support": 191
+        }
+      },
+      "confusion_matrix": [
+        [
+          120,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          120,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          42,
+          78
+        ],
+        [
+          0,
+          0,
+          0,
+          191
+        ]
+      ],
+      "top_features": {
+        "PS2_impulse_factor_centred": 0.0651088929219601,
+        "PS2_shape_factor_centred": 0.06284029038112526,
+        "PS2_crest_factor_centred": 0.05399274047186935,
+        "PS2_kurtosis": 0.046052631578947414,
+        "SE_kurtosis": 0.025181488203266808,
+        "SE_crest_factor_centred": 0.017241379310344862,
+        "SE_skew": 0.01474591651542656,
+        "PS2_skew": 0.013611615245009118,
+        "FS1_mean": 0.009301270417422916,
+        "SE_impulse_factor_centred": 0.00907441016333943,
+        "FS1_skew": 0.008847549909255945,
+        "FS1_slope": 0.008847549909255945,
+        "SE_slope": 0.008620689655172459,
+        "SE_first_quarter_mean": 0.007713248638838516,
+        "FS1_spectral_centroid_hz": 0.007259528130671544
+      }
+    },
+    {
+      "target": "pump_leakage",
+      "pmgov_tier": 2,
+      "classes": {
+        "0": "no leakage",
+        "1": "weak leakage",
+        "2": "severe leakage"
+      },
+      "split": "contiguous cycle block, train on early cycles, test on late, 50-cycle gap",
+      "split_is_defensible": true,
+      "random_split_reference": {
+        "split": "random stratified 75/25 by cycle \u2014 LEAKY on this dataset",
+        "accuracy": 0.9945652173913043,
+        "macro_f1": 0.9927061415687702,
+        "worst_class_recall": 0.983739837398374
+      },
+      "leakage_premium_accuracy": 0.05082656040400846,
+      "accuracy": 0.9437386569872959,
+      "macro_f1": 0.9435444592677298,
+      "worst_class_recall": 0.8109756097560976,
+      "per_class": {
+        "no leakage": {
+          "precision": 0.8779527559055118,
+          "recall": 1.0,
+          "f1": 0.9350104821802935,
+          "support": 223
+        },
+        "weak leakage": {
+          "precision": 1.0,
+          "recall": 0.8109756097560976,
+          "f1": 0.8956228956228957,
+          "support": 164
+        },
+        "severe leakage": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 164
+        }
+      },
+      "confusion_matrix": [
+        [
+          223,
+          0,
+          0
+        ],
+        [
+          31,
+          133,
+          0
+        ],
+        [
+          0,
+          0,
+          164
+        ]
+      ],
+      "top_features": {
+        "SE_rms": 0.026542649727767723,
+        "SE_mean": 0.02608892921960075,
+        "SE_last_quarter_mean": 0.02586206896551728,
+        "FS1_slope": 0.01678765880217792,
+        "SE_std": 0.0034029038112522864,
+        "SE_first_quarter_mean": 0.0011343012704174288,
+        "PS1_mean": 0.0,
+        "PS1_rms": 0.0,
+        "PS1_max": 0.0,
+        "SE_crest_factor_centred": 0.0,
+        "PS1_min": 0.0,
+        "SE_skew": 0.0,
+        "SE_min": 0.0,
+        "PS1_kurtosis": 0.0,
+        "PS1_ptp": 0.0
+      }
+    },
+    {
+      "target": "accumulator",
+      "pmgov_tier": 2,
+      "classes": {
+        "90": "close to total failure",
+        "100": "severely reduced",
+        "115": "slightly reduced",
+        "130": "optimal"
+      },
+      "split": "contiguous cycle block, train on early cycles, test on late, 50-cycle gap",
+      "split_is_defensible": true,
+      "random_split_reference": {
+        "split": "random stratified 75/25 by cycle \u2014 LEAKY on this dataset",
+        "accuracy": 0.9818840579710145,
+        "macro_f1": 0.9808781312295067,
+        "worst_class_recall": 0.93
+      },
+      "leakage_premium_accuracy": 0.7060219890054973,
+      "accuracy": 0.27586206896551724,
+      "macro_f1": 0.10810810810810811,
+      "worst_class_recall": 0.0,
+      "per_class": {
+        "close to total failure": {
+          "precision": 0.27586206896551724,
+          "recall": 1.0,
+          "f1": 0.43243243243243246,
+          "support": 152
+        },
+        "severely reduced": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 133
+        },
+        "slightly reduced": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 133
+        },
+        "optimal": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 133
+        }
+      },
+      "confusion_matrix": [
+        [
+          152,
+          0,
+          0,
+          0
+        ],
+        [
+          133,
+          0,
+          0,
+          0
+        ],
+        [
+          133,
+          0,
+          0,
+          0
+        ],
+        [
+          133,
+          0,
+          0,
+          0
+        ]
+      ],
+      "top_features": {
+        "SE_last_quarter_mean": 0.0,
+        "SE_first_quarter_mean": 0.0,
+        "SE_slope": 0.0,
+        "SE_impulse_factor_centred": 0.0,
+        "SE_shape_factor_centred": 0.0,
+        "SE_crest_factor_centred": 0.0,
+        "SE_kurtosis": 0.0,
+        "SE_skew": 0.0,
+        "SE_ptp": 0.0,
+        "SE_max": 0.0,
+        "SE_min": 0.0,
+        "SE_rms": 0.0,
+        "SE_std": 0.0,
+        "SE_mean": 0.0,
+        "CP_last_quarter_mean": 0.0
+      }
+    },
+    {
+      "target": "stable_flag",
+      "pmgov_tier": 4,
+      "classes": {
+        "0": "conditions stable",
+        "1": "static conditions not yet reached"
+      },
+      "split": "random stratified 75/25 \u2014 OPTIMISTIC; a blocked split on this target is not interpretable",
+      "split_is_defensible": false,
+      "random_split_reference": null,
+      "leakage_premium_accuracy": null,
+      "accuracy": 0.9764492753623188,
+      "macro_f1": 0.9738177678698478,
+      "worst_class_recall": 0.9629629629629629,
+      "per_class": {
+        "conditions stable": {
+          "precision": 0.9807692307692307,
+          "recall": 0.9834710743801653,
+          "f1": 0.9821182943603851,
+          "support": 363
+        },
+        "static conditions not yet reached": {
+          "precision": 0.9680851063829787,
+          "recall": 0.9629629629629629,
+          "f1": 0.9655172413793104,
+          "support": 189
+        }
+      },
+      "confusion_matrix": [
+        [
+          357,
+          6
+        ],
+        [
+          7,
+          182
+        ]
+      ],
+      "top_features": {
+        "PS1_mean": 0.0,
+        "SE_last_quarter_mean": 0.0,
+        "SE_first_quarter_mean": 0.0,
+        "SE_slope": 0.0,
+        "SE_impulse_factor_centred": 0.0,
+        "SE_shape_factor_centred": 0.0,
+        "SE_crest_factor_centred": 0.0,
+        "SE_kurtosis": 0.0,
+        "SE_skew": 0.0,
+        "SE_ptp": 0.0,
+        "SE_max": 0.0,
+        "SE_min": 0.0,
+        "SE_rms": 0.0,
+        "SE_std": 0.0,
+        "SE_mean": 0.0
+      }
+    }
+  ],
+  "pmgov": {
+    "note": "Five independent component-level models from one sensor suite, each carrying its own criticality tier and therefore its own threshold, escalation path and review cadence (Chapter 4). The tier values in this file are the single source of truth; Chapter 6, Section 6.4 and Appendix D reproduce them.",
+    "tiers": {
+      "cooler": 3,
+      "valve": 2,
+      "pump_leakage": 2,
+      "accumulator": 2,
+      "stable_flag": 4
+    },
+    "governing_metric": "worst-class recall, not accuracy",
+    "known_limitations": [
+      "Test-rig data under controlled fault injection; field hydraulic circuits exhibit compound and progressive faults this dataset does not contain.",
+      "Cycle-level classification assumes a repeating duty cycle; continuous-duty circuits require a windowing strategy instead.",
+      "The stable_flag target is an experimental artefact, not an asset condition; it is modelled here only to show tier differentiation, and because it is a property of the early cycles a blocked split on it is not interpretable.",
+      "Task difficulty is very uneven: cooler condition is near-trivial and valve switching behaviour is the hard target. A single pooled accuracy band across targets hides that, which is why results are reported per target.",
+      "No order tracking or operating-point conditioning is applied, so the features are not load- or speed-invariant."
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "validation_all_windows": {
+    "rmse": 13.241892845821658,
+    "mae": 9.711504787279914,
+    "r2": 0.8997350654732955,
+    "nasa_score": 10201.537846578778,
+    "nasa_score_per_sample": 2.786544071723239,
+    "n_samples": 3661,
+    "mean_error": -1.0799030550383897,
+    "late_prediction_rate": 0.4198306473641082,
+    "mean_late_error": 10.279861399393695
+  },
+  "validation_last_window_per_engine": {
+    "rmse": 2.4657870777128896,
+    "mae": 2.380738598108292,
+    "r2": NaN,
+    "nasa_score": 5.428304383030211,
+    "nasa_score_per_sample": 0.27141521915151057,
+    "n_samples": 20,
+    "mean_error": 2.380738598108292,
+    "late_prediction_rate": 1.0,
+    "mean_late_error": 2.380738598108292
+  },
+  "test": {
+    "rmse": 13.484066379553829,
+    "mae": 9.719360165596008,
+    "r2": 0.8867776786514368,
+    "nasa_score": 340.2717753791795,
+    "nasa_score_per_sample": 3.4027177537917948,
+    "n_samples": 100,
+    "mean_error": 1.9101380491256714,
+    "late_prediction_rate": 0.6,
+    "mean_late_error": 9.691248512268066
+  },
+  "uncertainty": {
+    "nominal_coverage": 0.8,
+    "realised_coverage": 0.45,
+    "mean_interval_width_cycles": 12.438894271850586,
+    "median_interval_width_cycles": 13.598123550415039,
+    "method": "Monte Carlo dropout, 50 passes",
+    "reading": "Realised coverage well below nominal means the model is over-confident and its interval must not be used to set an escalation band until it is recalibrated."
+  },
+  "governance_failure_scenario": {
+    "status": "RUN",
+    "sensor": "sensor_9",
+    "terminal_gain": 0.04,
+    "input_distribution_psi": 0.005320733508298989,
+    "psi_trigger_threshold": 0.2,
+    "psi_would_have_fired": false,
+    "baseline": {
+      "rmse": 13.484066379553829,
+      "nasa_score": 340.2717753791795,
+      "late_prediction_rate": 0.6,
+      "mean_late_error": 9.691248512268066
+    },
+    "drifted": {
+      "rmse": 13.465634148549436,
+      "nasa_score": 334.70357186371086,
+      "late_prediction_rate": 0.57,
+      "mean_late_error": 9.84810275362249
+    },
+    "delta": {
+      "rmse": -0.018432231004393174,
+      "nasa_score": -5.5682035154686105,
+      "late_prediction_rate": -0.030000000000000027
+    },
+    "governance_reading": "No component failed and no error was raised. The model continued to produce predictions, and the only indication available at the moment of decision was the input-distribution monitor. Without the Chapter 7 Section 7.6 monitor in place, this degradation is invisible until failures are missed in the field.",
+    "units": 100
+  },
+  "comparability": "validation_metrics_all_windows is computed over every sliding window from the validation engines, including the clipped early-life region, and is systematically better than the test figure for that reason alone. validation_metrics_last_window_per_engine is not comparable either: training engines run to failure, so the true RUL is 0 for every one of those windows. Only test_metrics is comparable with Appendix A's published range on FD001. nasa_score is a sum; use nasa_score_per_sample to compare sets of different size."
+}

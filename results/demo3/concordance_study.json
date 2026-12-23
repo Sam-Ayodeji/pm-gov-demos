@@ -1,0 +1,13 @@
+{
+  "n_requested": 40,
+  "n_usable": 16,
+  "n_correct": 12,
+  "n_incorrect": 4,
+  "mean_rho_correct": 0.4340271194488748,
+  "mean_rho_incorrect": 0.21577197997100936,
+  "auc_rho_predicts_correct": 0.875,
+  "interpretation": "AUC near 0.50 means explanation concordance carries no information about correctness on this data and the rule should be abandoned, per Chapter 8's six-month review instruction. AUC cannot be computed where the sample contains no incorrect prediction \u2014 which is the usual case on CWRU and is itself a reason this rule is not yet validated.",
+  "shap_nsamples": 128,
+  "lime_num_samples": 400,
+  "random_seed": 42
+}

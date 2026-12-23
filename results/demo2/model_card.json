@@ -1,0 +1,354 @@
+{
+  "model_id": "PMGOV-DEMO2-CNN-CWRU",
+  "version": "1.0.0",
+  "task": "four-class bearing fault classification",
+  "architecture": "Conv1D(64,16,s2)-BN-MP -> Conv1D(128,8)-BN-MP -> Conv1D(256,4)-BN-GAP -> Dense(128)-Dropout(0.3) -> Softmax(4)",
+  "parameters": 233284,
+  "training_data": {
+    "dataset": "CWRU Bearing Data Center, 12,000 Hz, channel DE",
+    "classes": [
+      "normal",
+      "inner_race",
+      "outer_race",
+      "ball"
+    ],
+    "class_balance_segments": {
+      "normal": 824,
+      "inner_race": 2838,
+      "outer_race": 2844,
+      "ball": 2840
+    },
+    "window_samples": 1024,
+    "stride_samples": 512,
+    "sample_rate_hz": 12000.0,
+    "recordings": 40,
+    "recordings_decimated_to_common_rate": [
+      {
+        "file": "Normal_0_48k.mat",
+        "original_rate_hz": 48000
+      },
+      {
+        "file": "Normal_1_48k.mat",
+        "original_rate_hz": 48000
+      },
+      {
+        "file": "Normal_2_48k.mat",
+        "original_rate_hz": 48000
+      },
+      {
+        "file": "Normal_3_48k.mat",
+        "original_rate_hz": 48000
+      }
+    ],
+    "test_recordings": [
+      "B007_1.mat",
+      "B014_2.mat",
+      "IR014_2.mat",
+      "IR014_3.mat",
+      "Normal_3_48k.mat",
+      "OR007@6_0.mat",
+      "OR014@6_3.mat"
+    ],
+    "segments": {
+      "train": 6035,
+      "validation": 1656,
+      "test": 1655
+    },
+    "split_mode": "by_recording",
+    "split_strategy": "by source recording, never by segment",
+    "class_rebalancing": {
+      "method": "inverse-frequency class weights",
+      "weights": {
+        "normal": 4.274079320113314,
+        "inner_race": 0.7978582760444209,
+        "outer_race": 0.7949157007376185,
+        "ball": 0.7970153195985209
+      },
+      "note": "Class rebalancing, NOT the cost-sensitive learning of Chapter 7 Section 7.4, which requires an explicit approved FN:FP cost ratio."
+    },
+    "normalisation": "per-segment z-score (amplitude-invariant; discards broadband severity level \u2014 see severity_side_channel)"
+  },
+  "fault_frequencies_hz": {
+    "shaft_hz": 29.95,
+    "BPFO": 107.36402732595967,
+    "BPFI": 162.18597267404036,
+    "BSF": 70.58381493640968,
+    "BDF": 141.16762987281936,
+    "FTF": 11.929336369551073
+  },
+  "fault_frequency_notes": {
+    "BSF": "ball spin frequency (rotation of a ball about its own axis)",
+    "BDF": "ball defect frequency = 2 x BSF; this is the value CWRU's own multiplier table lists (4.7135 x shaft frequency)"
+  },
+  "envelope_analysis": {
+    "method": "band-pass by envelope kurtosis -> Hilbert envelope -> squared envelope spectrum",
+    "rationale": "Early-stage localised defects modulate a high-frequency structural resonance and are invisible as lines in the raw acceleration spectrum (Chapter 7, Section 7.3).",
+    "per_class": {
+      "normal": {
+        "band_hz": [
+          2874.625,
+          3499.5
+        ],
+        "envelope_kurtosis": 4.640424434976461,
+        "record_samples": 8192,
+        "resolution_hz": 1.46484375
+      },
+      "inner_race": {
+        "band_hz": [
+          5374.125,
+          5999.0
+        ],
+        "envelope_kurtosis": 115.0999305455008,
+        "record_samples": 8192,
+        "resolution_hz": 1.46484375
+      },
+      "outer_race": {
+        "band_hz": [
+          1000.0,
+          1624.875
+        ],
+        "envelope_kurtosis": 6.10749539329348,
+        "record_samples": 8192,
+        "resolution_hz": 1.46484375
+      },
+      "ball": {
+        "band_hz": [
+          5374.125,
+          5999.0
+        ],
+        "envelope_kurtosis": 4.6842657055523835,
+        "record_samples": 8192,
+        "resolution_hz": 1.46484375
+      }
+    }
+  },
+  "severity_channel": {
+    "fields": [
+      "rms",
+      "kurtosis"
+    ],
+    "computed_on": "un-normalised segments",
+    "note": "Not model inputs. This is the severity information per-segment z-scoring destroys, saved in test_split.npz so the Operational Layer can trend it. Severity assessment is out of scope for this classifier."
+  },
+  "per_class_metrics": [
+    {
+      "class": "normal",
+      "support": 236,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_negative_rate": 0.0,
+      "tier2_pass": true,
+      "assessment": "ok"
+    },
+    {
+      "class": "inner_race",
+      "support": 472,
+      "precision": 0.9661458333333334,
+      "recall": 0.7860169491525424,
+      "f1": 0.866822429906542,
+      "false_negative_rate": 0.2139830508474576,
+      "tier2_pass": false,
+      "assessment": "recall 0.786 (>= 0.98) / precision 0.966 (>= 0.95)"
+    },
+    {
+      "class": "outer_race",
+      "support": 474,
+      "precision": 1.0,
+      "recall": 0.9725738396624473,
+      "f1": 0.986096256684492,
+      "false_negative_rate": 0.02742616033755274,
+      "tier2_pass": false,
+      "assessment": "recall 0.973 (>= 0.98) / precision 1.000 (>= 0.95)"
+    },
+    {
+      "class": "ball",
+      "support": 473,
+      "precision": 0.8240418118466899,
+      "recall": 1.0,
+      "f1": 0.9035339063992359,
+      "false_negative_rate": 0.0,
+      "tier2_pass": false,
+      "assessment": "recall 1.000 (>= 0.98) / precision 0.824 (>= 0.95)"
+    }
+  ],
+  "confusion_matrix": [
+    [
+      236,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      371,
+      0,
+      101
+    ],
+    [
+      0,
+      13,
+      461,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      473
+    ]
+  ],
+  "cross_condition_experiment": {
+    "status": "RUN",
+    "train_loads": [
+      "0",
+      "1"
+    ],
+    "held_out_loads": [
+      "2",
+      "3"
+    ],
+    "macro_recall_in_dist": 1.0,
+    "macro_recall_held_out": 0.9648135116115412,
+    "per_class_recall_in_dist": {
+      "normal": 1.0,
+      "inner_race": 1.0,
+      "outer_race": 1.0,
+      "ball": 1.0
+    },
+    "per_class_recall_held_out": {
+      "normal": 1.0,
+      "inner_race": 0.8613652357494722,
+      "outer_race": 0.9978888106966924,
+      "ball": 1.0
+    },
+    "note": "CWRU load conditions differ in shaft speed as well as load, so this is partly a speed-invariance test. Per-segment z-scoring does not address frequency shift; order tracking would. A drop here is the expected result and bounds what in-distribution CWRU accuracy establishes."
+  },
+  "unseen_bearing_experiment": {
+    "status": "RUN",
+    "folds": [
+      {
+        "held_out_diameter": "007",
+        "macro_recall": 0.7333509513742071,
+        "per_class_recall": {
+          "normal": 1.0,
+          "inner_race": 1.0,
+          "outer_race": 0.0,
+          "ball": 0.9334038054968288
+        }
+      },
+      {
+        "held_out_diameter": "014",
+        "macro_recall": 0.4895040985807098,
+        "per_class_recall": {
+          "normal": 1.0,
+          "inner_race": 0.08050847457627118,
+          "outer_race": 0.0,
+          "ball": 0.877507919746568
+        }
+      },
+      {
+        "held_out_diameter": "021",
+        "macro_recall": 0.5250263435194942,
+        "per_class_recall": {
+          "normal": 1.0,
+          "inner_race": 0.0,
+          "outer_race": 0.10010537407797682,
+          "ball": 1.0
+        }
+      }
+    ],
+    "per_class_metrics": [
+      {
+        "class": "normal",
+        "support": 588,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_negative_rate": 0.0,
+        "tier2_pass": true,
+        "assessment": "ok"
+      },
+      {
+        "class": "inner_race",
+        "support": 2838,
+        "precision": 0.3474720054292501,
+        "recall": 0.3608174770965469,
+        "f1": 0.354019014693172,
+        "false_negative_rate": 0.6391825229034531,
+        "tier2_pass": false,
+        "assessment": "recall 0.361 (>= 0.98) / precision 0.347 (>= 0.95)"
+      },
+      {
+        "class": "outer_race",
+        "support": 2844,
+        "precision": 0.1191969887076537,
+        "recall": 0.03340365682137834,
+        "f1": 0.052183466080747046,
+        "false_negative_rate": 0.9665963431786216,
+        "tier2_pass": false,
+        "assessment": "recall 0.033 (>= 0.98) / precision 0.119 (>= 0.95)"
+      },
+      {
+        "class": "ball",
+        "support": 2840,
+        "precision": 0.5569275847634994,
+        "recall": 0.9369718309859155,
+        "f1": 0.698608558676818,
+        "false_negative_rate": 0.06302816901408448,
+        "tier2_pass": false,
+        "assessment": "recall 0.937 (>= 0.98) / precision 0.557 (>= 0.95)"
+      }
+    ],
+    "macro_recall": 0.5827982412259601,
+    "tier2_gate_passed": false,
+    "confusion_matrix": [
+      [
+        588,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1024,
+        645,
+        1169
+      ],
+      [
+        0,
+        1801,
+        95,
+        948
+      ],
+      [
+        0,
+        122,
+        57,
+        2661
+      ]
+    ],
+    "note": "Pooled over the folds. Each faulty test bearing is absent from training; the single healthy bearing is not."
+  },
+  "pmgov": {
+    "tier2_gate_passed": false,
+    "tier2_gate_reason": null,
+    "tier2_criteria": {
+      "min_recall_fault_classes": 0.98,
+      "implied_max_false_negative_rate": 0.020000000000000018,
+      "min_precision_fault_classes": 0.95,
+      "min_recall_healthy_class": 0.95,
+      "note": "Figure 4.2's false positive rate is the false DISCOVERY rate, 1 - precision."
+    },
+    "explanation_method": "KernelSHAP in band space and LIME; see Appendix C",
+    "known_limitations": [
+      "CWRU is a laboratory test rig with seeded faults; field bearings degrade progressively and the signature differs.",
+      "In-distribution accuracy on CWRU is high for almost any architecture; it is not evidence of field performance.",
+      "CWRU drive-end faults are all on one bearing type (SKF 6205-2RS JEM), so nothing here bears on transfer across bearing geometries.",
+      "Cross-load generalisation must be validated separately before Tier 2 deployment; see cross_condition_experiment for what was and was not run.",
+      "Per-segment normalisation discards broadband severity and does not address the shaft-speed differences between CWRU load conditions.",
+      "Ball fault recall is typically the weakest class and is the one to inspect."
+    ]
+  },
+  "random_seed": 42
+}

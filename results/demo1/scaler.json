@@ -1,0 +1,52 @@
+{
+  "method": "min-max",
+  "fitted_on": "training split only",
+  "columns": [
+    "sensor_2",
+    "sensor_3",
+    "sensor_4",
+    "sensor_7",
+    "sensor_8",
+    "sensor_9",
+    "sensor_11",
+    "sensor_12",
+    "sensor_13",
+    "sensor_14",
+    "sensor_15",
+    "sensor_17",
+    "sensor_20",
+    "sensor_21"
+  ],
+  "min": {
+    "sensor_2": 641.21,
+    "sensor_3": 1571.04,
+    "sensor_4": 1382.25,
+    "sensor_7": 549.85,
+    "sensor_8": 2387.9,
+    "sensor_9": 9021.73,
+    "sensor_11": 46.86,
+    "sensor_12": 518.83,
+    "sensor_13": 2387.9,
+    "sensor_14": 8102.82,
+    "sensor_15": 8.3249,
+    "sensor_17": 388.0,
+    "sensor_20": 38.14,
+    "sensor_21": 22.8942
+  },
+  "span": {
+    "sensor_2": 3.3199999999999363,
+    "sensor_3": 45.87000000000012,
+    "sensor_4": 59.24000000000001,
+    "sensor_7": 6.209999999999923,
+    "sensor_8": 0.6599999999998545,
+    "sensor_9": 222.86000000000058,
+    "sensor_11": 1.6700000000000017,
+    "sensor_12": 4.5499999999999545,
+    "sensor_13": 0.6399999999998727,
+    "sensor_14": 190.89999999999964,
+    "sensor_15": 0.2599,
+    "sensor_17": 12.0,
+    "sensor_20": 1.2899999999999991,
+    "sensor_21": 0.7241999999999997
+  }
+}

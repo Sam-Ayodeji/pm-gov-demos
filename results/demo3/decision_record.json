@@ -1,0 +1,91 @@
+{
+  "record_id": "PMGOV-DEMO3-000458",
+  "model": {
+    "model_id": "PMGOV-DEMO2-CNN-CWRU",
+    "version": "1.0.0"
+  },
+  "prediction": {
+    "class": "ball",
+    "confidence": 0.9999997615814209,
+    "class_probabilities": {
+      "normal": 1.5759590965558345e-08,
+      "inner_race": 1.7908688221268676e-07,
+      "outer_race": 1.7289174258916518e-10,
+      "ball": 0.9999997615814209
+    }
+  },
+  "technician_view": {
+    "statement": "ball fault indicated at 100% confidence.",
+    "top_contributing_bands": [
+      "1195-1465Hz",
+      "363-434Hz",
+      "4008-4910Hz"
+    ],
+    "counterfactual": "The alert would not have been raised had energy in the 2684-3281Hz band been 188% higher (+4.6 dB; predicted class would become 'inner_race').",
+    "explanation_method": "LIME",
+    "random_seed": 42,
+    "lime_num_samples": 1000
+  },
+  "engineer_view": {
+    "shap_attribution_top10": {
+      "1195-1465Hz": 0.1637233802376789,
+      "363-434Hz": 0.11771360258154151,
+      "4008-4910Hz": 0.09758913889588633,
+      "2191-2684Hz": 0.07126442604462545,
+      "3281-4008Hz": 0.05662517088705153,
+      "293-363Hz": 0.03885610078444735,
+      "539-656Hz": 0.021992240231395573,
+      "82-94Hz": 0.012559325594411115,
+      "2684-3281Hz": 0.009755962425006854,
+      "152-164Hz": 0.007221524136398316
+    },
+    "global_summary_figure": "fig_c1_shap_global_summary.png",
+    "global_summary_method": "KernelSHAP in band space, mean |phi| over 24 instances"
+  },
+  "auditor_view": {
+    "shap_waterfall_figure": "fig_c2_shap_waterfall.png",
+    "base_value": 0.3920473013230365,
+    "model_output_explained": 0.9893481731414795,
+    "additivity_residual": 0.0,
+    "explanation_methods": [
+      "SHAP KernelExplainer",
+      "LIME"
+    ],
+    "shap_random_seed": 42,
+    "shap_nsamples": 500,
+    "lime_random_seed": 42,
+    "lime_num_samples": 1000,
+    "band_spacing": "geometric (logarithmic in frequency), 32 bands",
+    "surrogate_reference": {
+      "magnitude": "mean over background set",
+      "phase": "background instance 81 (closest to mean magnitude)",
+      "known_invariance": "common scaling of all bands yields an identical model input; attribution is identifiable only up to that direction and describes spectral shape, not level"
+    }
+  },
+  "quality_control": {
+    "spearman_rho": 0.6625928191151098,
+    "top_k_overlap": 0.8,
+    "sign_agreement": 1.0,
+    "threshold_rho": 0.45,
+    "threshold_sign_agreement": 0.6,
+    "concordant": true,
+    "status": "EXPERIMENTAL \u2014 PROPOSED, NOT VALIDATED",
+    "control_type": "post-hoc review control, sampled or batched; NOT an alert-time gate",
+    "action": "proceed to post-hoc review per escalation matrix"
+  },
+  "concordance_validity_study": {
+    "n_requested": 40,
+    "n_usable": 16,
+    "n_correct": 12,
+    "n_incorrect": 4,
+    "mean_rho_correct": 0.4340271194488748,
+    "mean_rho_incorrect": 0.21577197997100936,
+    "auc_rho_predicts_correct": 0.875,
+    "interpretation": "AUC near 0.50 means explanation concordance carries no information about correctness on this data and the rule should be abandoned, per Chapter 8's six-month review instruction. AUC cannot be computed where the sample contains no incorrect prediction \u2014 which is the usual case on CWRU and is itself a reason this rule is not yet validated.",
+    "shap_nsamples": 128,
+    "lime_num_samples": 400,
+    "random_seed": 42
+  },
+  "experimental_status": "EXPERIMENTAL \u2014 PROPOSED, NOT VALIDATED. Disagreement between SHAP and LIME is not a reliable universal indicator of prediction quality. The two methods compute different quantities, so some divergence is methodological and carries no information about the prediction at all. Both estimates here explain the SAME band-space surrogate with different sample budgets, so part of any divergence is estimator variance rather than a property of the model. The 0.45 rank-correlation threshold is arbitrary and has no empirical basis. Treat the rule as a hypothesis to be tested on your own data \u2014 the concordance study in step 6 is the test \u2014 and abandon it if concordance does not separate correct from incorrect predictions.",
+  "escalation": "proceed per escalation matrix"
+}
